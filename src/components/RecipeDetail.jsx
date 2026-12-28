@@ -1,74 +1,272 @@
-import { useEffect } from 'react';
-import { formatKcal } from '../formatKcal';
+import { useState } from 'react';
+import {
+  formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd,
+} from '../recipeFormats';
 
-export default function RecipeDetail({ recipe }) {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [recipe]);
+const SCALES = [1, 2, 4];
+const PANEL = 'bg-r-panel border border-r-line rounded-(--r-radius)';
+const HEADING = 'font-r-heading text-2xl font-bold tracking-tight';
+const CHIP = 'font-r-mono text-xs uppercase tracking-wide px-2.5 py-1 rounded-(--r-radius-sm)';
 
-  const { ingredients, steps, nutrition } = recipe;
-  const heading = 'font-display text-2xl font-bold text-on-surface mb-4';
+const segment = (active) =>
+  `px-3 py-1.5 inline-flex items-center gap-2 cursor-pointer transition-colors ${active ? 'bg-r-accent text-r-on-accent' : 'hover:bg-r-soft'}`;
+
+function Toolbar({ view, setView, recipe }) {
+  const [copyStatus, setCopyStatus] = useState('');
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(toContext(recipe));
+      setCopyStatus('Copiado');
+    } catch {
+      setCopyStatus('No se pudo copiar');
+    }
+    setTimeout(() => setCopyStatus(''), 2500);
+  };
 
   return (
-    <article lang="es" className="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop pt-32 pb-24">
-      <a href="#" className="text-primary font-label-lg hover:underline underline-offset-4">← Volver a las recetas</a>
-
-      <h1 className="font-display text-3xl md:text-5xl font-extrabold text-on-surface tracking-tight mt-8 mb-4">
-        <span aria-hidden="true">{recipe.emoji}</span> {recipe.title}
-      </h1>
-      <p className="text-lg text-secondary mb-12">Objetivo: máximo {formatKcal(nutrition.maxKcal)} kcal</p>
-
-      {recipe.image && (
-        <img alt={recipe.title} src={recipe.image} className="w-full h-64 md:h-96 object-cover rounded-2xl shadow-xl mb-12" />
-      )}
-
-      <section className="mb-12">
-        <h2 className={heading}>Ingredientes</h2>
-        <div className="bg-white rounded-2xl border border-surface-container shadow-sm p-4 md:p-6">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="font-label-md text-sm text-secondary">
-                <th scope="col" className="pb-3 pr-3">Ingrediente</th>
-                <th scope="col" className="pb-3 pr-3">Cantidad</th>
-                <th scope="col" className="pb-3 text-right">kcal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ingredients.map((item) => (
-                <tr key={item.name} className="border-t border-surface-container">
-                  <td className="py-3 pr-3">{item.name}</td>
-                  <td className="py-3 pr-3">{item.quantity}</td>
-                  <td className="py-3 text-right tabular-nums">{formatKcal(item.kcal)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-outline-variant font-bold">
-                <th scope="row" colSpan={2} className="pt-3">TOTAL</th>
-                <td className="pt-3 text-right tabular-nums whitespace-nowrap">{formatKcal(nutrition.totalKcal)} kcal</td>
-              </tr>
-            </tfoot>
-          </table>
+    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <a href="/" className="text-primary font-label-lg hover:underline underline-offset-4">← Volver a las recetas</a>
+      <div className="flex flex-wrap gap-3 font-r-mono text-sm">
+        <div role="group" aria-label="Tipo de vista" className="flex overflow-hidden border border-r-line rounded-(--r-radius-sm) bg-r-panel">
+          <button type="button" aria-pressed={view === 'human'} onClick={() => setView('human')} className={segment(view === 'human')}>Vista Humana</button>
+          <button type="button" aria-pressed={view === 'llm'} onClick={() => setView('llm')} className={segment(view === 'llm')}>Vista LLM</button>
         </div>
-      </section>
+        <button type="button" onClick={copy} className="px-3 py-1.5 border border-r-second rounded-(--r-radius-sm) bg-r-second-soft text-r-second cursor-pointer">
+          <span aria-live="polite">{copyStatus || 'Copiar contexto IA'}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
-      <section className="mb-12">
-        <h2 className={heading}>Paso a paso</h2>
-        <ol className="list-decimal pl-6 space-y-3 text-lg marker:text-primary marker:font-bold">
-          {steps.map((step) => (
-            <li key={step} className="pl-2">{step}</li>
+function Summary({ recipe }) {
+  const { nutrition, times } = recipe;
+  return (
+    <div className={`${PANEL} grid grid-cols-1 lg:grid-cols-2 overflow-hidden mb-6`}>
+      <div className="p-6 md:p-8">
+        <div className="flex flex-wrap gap-2 mb-4">
+          <span className={`${CHIP} bg-r-accent-soft text-r-accent-text`}>Hasta {formatNumber(nutrition.maxKcal)} kcal</span>
+          <span className={`${CHIP} bg-r-soft`}>{recipe.meal}</span>
+          <span className={`${CHIP} bg-r-soft`}>{recipe.category}</span>
+          <span className={`${CHIP} bg-r-soft`}>{recipe.servings} {recipe.servings === 1 ? 'porción' : 'porciones'}</span>
+        </div>
+        <h1 className="font-r-heading text-3xl md:text-5xl font-bold tracking-tight leading-tight mb-3">
+          <span aria-hidden="true">{recipe.emoji}</span> {recipe.title}
+        </h1>
+        <p className="text-lg font-semibold mb-3">Objetivo: máximo {formatNumber(nutrition.maxKcal)} kcal</p>
+        <p className="text-r-muted text-lg mb-6">{recipe.description}</p>
+        <dl className="grid sm:grid-cols-2 gap-4 border-t border-r-line pt-5 font-r-mono text-sm">
+          <div>
+            <dt className="uppercase text-r-accent-text">Tiempo{times.estimated && ' (estimado)'}</dt>
+            <dd>{times.prepMinutes} min prep · {times.cookMinutes} min cocción</dd>
+            <dd>{times.totalMinutes} min en total</dd>
+            <dd className="text-r-muted">{times.precookedMinutes} min {recipe.precookedNote}</dd>
+          </div>
+          <div>
+            <dt className="uppercase text-r-second">Por porción</dt>
+            <dd>{formatNumber(nutrition.totalKcal)} kcal</dd>
+            <dd>1 {recipe.servingName}</dd>
+          </div>
+        </dl>
+      </div>
+      {recipe.image && (
+        <div className="bg-r-soft p-4 min-h-64">
+          <img alt={recipe.title} src={recipe.image} className="w-full h-full max-h-[32rem] object-cover rounded-(--r-radius-sm)" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Ingredients({ recipe, scale, setScale }) {
+  const { ingredients, nutrition } = recipe;
+  return (
+    <section className={`${PANEL} p-6`}>
+      <div className="flex items-center justify-between gap-3 border-b border-r-line pb-4 mb-2">
+        <h2 className={HEADING}>Ingredientes</h2>
+        <div role="group" aria-label="Multiplicar cantidades" className="flex overflow-hidden border border-r-line rounded-(--r-radius-sm) font-r-mono text-sm">
+          {SCALES.map((value) => (
+            <button key={value} type="button" aria-pressed={scale === value} onClick={() => setScale(value)} className={segment(scale === value)}>{value}X</button>
           ))}
-        </ol>
-      </section>
+        </div>
+      </div>
+      <table className="w-full text-left">
+        <thead>
+          <tr className="font-r-mono text-xs text-r-muted">
+            <th scope="col" className="py-2 pr-2 font-normal">Ingrediente</th>
+            <th scope="col" className="py-2 pr-2 font-normal text-right">Cantidad</th>
+            <th scope="col" className="py-2 font-normal text-right">kcal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ingredients.map((item) => (
+            <tr key={item.id} className="border-t border-r-line align-top">
+              <td className="py-3 pr-2">
+                <label className="flex gap-2.5 cursor-pointer">
+                  <input type="checkbox" className="mt-1 size-4 shrink-0 accent-r-accent" />
+                  <span>
+                    {item.name}
+                    <span className="block text-xs text-r-muted">{item.detail && `${item.detail} · `}kcal: {item.source}</span>
+                  </span>
+                </label>
+              </td>
+              <td className="py-3 pr-2 text-right font-r-mono text-sm text-r-accent-text">{formatAmount(item, scale)}</td>
+              <td className="py-3 text-right font-r-mono text-sm">{formatNumber(item.kcal * scale)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-r-line font-bold">
+            <th scope="row" className="pt-3">TOTAL</th>
+            <td colSpan={2} className="pt-3 text-right font-r-mono whitespace-nowrap">{formatNumber(nutrition.totalKcal * scale)} kcal</td>
+          </tr>
+        </tfoot>
+      </table>
+      {scale > 1 && (
+        <p className="text-sm text-r-muted mt-2">Rinde {recipe.servings * scale} porciones de {formatNumber(nutrition.totalKcal)} kcal cada una.</p>
+      )}
+    </section>
+  );
+}
 
-      <section>
-        <h2 className={heading}>Información nutricional</h2>
-        <ul className="space-y-2 text-lg">
-          <li>Calorías totales: <strong>{formatKcal(nutrition.totalKcal)} kcal</strong></li>
-          <li>Objetivo máximo: <strong>{formatKcal(nutrition.maxKcal)} kcal</strong></li>
-          <li>Margen disponible: <strong>{formatKcal(nutrition.marginKcal)} kcal</strong></li>
-        </ul>
-      </section>
+function Steps({ recipe, scale }) {
+  return (
+    <section className={`${PANEL} p-6`}>
+      <div className="flex items-center justify-between gap-3 border-b border-r-line pb-4 mb-4">
+        <h2 className={HEADING}>Paso a paso</h2>
+        <span className="font-r-mono text-sm uppercase text-r-second">{recipe.steps.length} pasos</span>
+      </div>
+      <ol className="space-y-4">
+        {recipe.steps.map((step, index) => (
+          <li key={step.title} className="bg-r-soft rounded-(--r-radius-sm) p-4">
+            <div className="flex items-baseline justify-between gap-3 mb-1">
+              <h3 className="font-r-heading font-bold text-lg leading-snug">{String(index + 1).padStart(2, '0')}. {step.title}</h3>
+              {step.time && <span className="font-r-mono text-xs text-r-accent-text whitespace-nowrap">{step.time}</span>}
+            </div>
+            <p className="text-r-muted">{stepText(recipe, step, scale)}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm text-r-muted mt-4">Los tiempos son estimados.</p>
+    </section>
+  );
+}
+
+function Nutrition({ recipe }) {
+  const { nutrition } = recipe;
+  const { labelled } = nutrition;
+  const stats = [
+    ['Calorías totales', nutrition.totalKcal],
+    ['Objetivo máximo', nutrition.maxKcal],
+    ['Margen disponible', nutrition.marginKcal],
+  ];
+  return (
+    <section className={`${PANEL} p-6`}>
+      <div className="border-b border-r-line pb-4 mb-4">
+        <h2 className={HEADING}>Información nutricional</h2>
+        <p className="text-sm text-r-muted">Por porción</p>
+      </div>
+      <dl className="mb-6">
+        {stats.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3 py-1.5">
+            <dt>{label}</dt>
+            <dd className="font-r-mono font-bold">{formatNumber(value)} kcal</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
+      <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
+      <table className="w-full font-r-mono text-xs border border-r-line mb-6">
+        <thead className="bg-r-soft">
+          <tr>
+            <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
+            <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
+            <th scope="col" className="p-2 text-right font-normal">Relleno</th>
+            <th scope="col" className="p-2 text-right font-normal">Suma</th>
+          </tr>
+        </thead>
+        <tbody>
+          {labelled.rows.map((row) => (
+            <tr key={row.name} className="border-t border-r-line">
+              <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
+              {row.values.map((value, index) => (
+                <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
+              ))}
+              <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="bg-r-soft border border-r-line rounded-(--r-radius-sm) p-4">
+        <h3 className="font-r-mono text-sm uppercase text-r-warn mb-1">Alérgenos</h3>
+        <p>Contiene: <strong>{recipe.allergens.join(', ')}</strong>.</p>
+        <p className="text-sm text-r-muted mt-1">{recipe.allergenNote}</p>
+      </div>
+    </section>
+  );
+}
+
+function Storage({ recipe }) {
+  return (
+    <section className={`${PANEL} p-6`}>
+      <h2 className={`${HEADING} border-b border-r-line pb-4 mb-4`}>Conservación</h2>
+      <ul className="list-disc pl-5 space-y-2 marker:text-r-accent-text">
+        {recipe.storage.map((tip) => <li key={tip}>{tip}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+function Substitutions({ recipe }) {
+  return (
+    <section className={`${PANEL} p-6`}>
+      <h2 className={`${HEADING} border-b border-r-line pb-4 mb-2`}>Reemplazos</h2>
+      <table className="w-full text-left">
+        <thead className="sr-only">
+          <tr><th scope="col">Ingrediente</th><th scope="col">Reemplazo posible</th></tr>
+        </thead>
+        <tbody>
+          {recipe.substitutions.map(({ ingredientId, options }) => (
+            <tr key={ingredientId} className="border-b border-r-line align-top">
+              <th scope="row" className="py-2 pr-3 font-normal text-r-muted">{ingredientName(recipe, ingredientId)}</th>
+              <td className="py-2">{options}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-sm text-r-muted mt-3">{recipe.substitutionNote}</p>
+    </section>
+  );
+}
+
+export default function RecipeDetail({ recipe }) {
+  const [view, setView] = useState('human');
+  const [scale, setScale] = useState(1);
+
+  return (
+    <article lang="es" className="recipe-page relative z-10 font-r-body max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-28 pb-24">
+      <Toolbar view={view} setView={setView} recipe={recipe} />
+      {view === 'human' ? (
+        <>
+          <Summary recipe={recipe} />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <Ingredients recipe={recipe} scale={scale} setScale={setScale} />
+            <Steps recipe={recipe} scale={scale} />
+            <Nutrition recipe={recipe} />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-6">
+            <Storage recipe={recipe} />
+            <Substitutions recipe={recipe} />
+          </div>
+          <p className="text-sm text-r-muted mt-6">Autor: {recipe.author} · Publicada el {formatDate(recipe.datePublished)}</p>
+        </>
+      ) : (
+        <div className={`${PANEL} p-6`}>
+          <h1 className={`${HEADING} mb-4`}>{recipe.title}</h1>
+          <pre className="font-r-mono text-sm whitespace-pre-wrap break-words">{JSON.stringify(toJsonLd(recipe, window.location.origin), null, 2)}</pre>
+        </div>
+      )}
     </article>
   );
 }

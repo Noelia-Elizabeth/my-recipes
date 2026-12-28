@@ -2,31 +2,87 @@
   {
     "id": "fajita-integral-verduras-queso-huevo-arroz",
     "title": "Fajita integral con verduras, queso, huevo y arroz",
+    "alternateNames": ["Burrito integral", "Wrap integral"],
     "emoji": "🌯",
     "image": "/recipes/fajita-integral.svg",
+    "description": "Fajita integral rellena de vegetales, arroz blanco, queso cremoso, tomate fresco y huevo duro. Una combinación equilibrada, cremosa y sabrosa, con ingredientes en porciones controladas.",
+    "author": "Max",
+    "datePublished": "2026-12-28",
+    "meal": "Almuerzo",
+    "category": "Plato principal",
+    "keywords": ["fajita", "wrap", "burrito", "integral", "individual", "vegetales", "hasta 400 kcal"],
+    "servings": 1,
+    "servingName": "fajita completa",
+    "precookedNote": "con el arroz y el huevo ya cocidos",
+    "times": { "prepMinutes": 5, "cookMinutes": 15, "totalMinutes": 20, "precookedMinutes": 10, "estimated": true },
     "ingredients": [
-      { "name": "Rapidita integral Bimbo", "quantity": "1 unidad (77 g)", "kcal": 214 },
-      { "name": "Relleno de vegetales", "quantity": "83 g", "kcal": 60 },
-      { "name": "Queso cremoso", "quantity": "20 g", "kcal": 47.2 },
-      { "name": "Tomate en rodajas", "quantity": "44 g", "kcal": 7.9 },
-      { "name": "Huevo duro", "quantity": "½ unidad", "kcal": 37.5 },
-      { "name": "Arroz blanco cocido", "quantity": "20 g", "kcal": 26 }
+      { "id": "rapidita", "name": "Rapidita integral Bimbo", "amount": 1, "unit": "unidad", "grams": 77, "kcal": 214, "source": "envase" },
+      { "id": "relleno", "name": "Relleno de vegetales", "detail": "Granjas del Sol, congelado", "amount": 83, "unit": "g", "kcal": 60, "source": "envase" },
+      { "id": "queso", "name": "Queso cremoso", "detail": "Común", "amount": 20, "unit": "g", "kcal": 47.2, "source": "valor provisto, 236 kcal/100 g" },
+      { "id": "tomate", "name": "Tomate en rodajas", "detail": "Fresco", "amount": 44, "unit": "g", "kcal": 7.9, "source": "tabla estándar" },
+      { "id": "huevo", "name": "Huevo duro", "amount": 0.5, "unit": "unidad", "kcal": 37.5, "source": "estimado" },
+      { "id": "arroz", "name": "Arroz blanco cocido", "amount": 20, "unit": "g", "kcal": 26, "source": "estimado" }
     ],
     "steps": [
-      "Cocinar el arroz blanco y separar 20 g ya cocidos.",
-      "Calentar los 83 g de relleno de vegetales en una sartén o microondas.",
-      "Hervir el huevo, pelarlo y cortar la mitad en rodajas.",
-      "Cortar 44 g de tomate en rodajas finas.",
-      "Calentar la Rapidita integral de ambos lados en una sartén.",
-      "Distribuir sobre la tortilla el relleno de vegetales y los 20 g de arroz.",
-      "Agregar los 20 g de queso cremoso.",
-      "Incorporar el tomate y el medio huevo duro.",
-      "Doblar la tortilla y calentar unos instantes para que el queso se ablande."
+      {
+        "title": "Cocinar el arroz y el huevo",
+        "time": "10–15 min",
+        "text": "Cocinar el arroz blanco a fuego bajo o medio, con hervor suave, hasta que esté tierno y haya absorbido el agua. Separar {arroz} ya cocidos. Hervir el huevo a hervor moderado entre 10 y 12 minutos, pelarlo y cortar en rodajas {huevo}."
+      },
+      {
+        "title": "Calentar los vegetales y preparar el tomate",
+        "time": "3–5 min",
+        "text": "Calentar {relleno} de relleno de vegetales en una sartén a fuego medio, revolviendo, o en microondas, hasta que esté caliente de manera uniforme. No hace falta aceite. Cortar {tomate} de tomate en rodajas finas."
+      },
+      {
+        "title": "Calentar la Rapidita integral",
+        "time": "1–2 min",
+        "text": "Calentarla en una sartén a fuego bajo o medio, unos segundos de cada lado, sin tostarla demasiado."
+      },
+      {
+        "title": "Incorporar el relleno, el arroz y el queso",
+        "text": "Distribuir sobre la tortilla el relleno de vegetales y {arroz} de arroz. Agregar {queso} de queso cremoso."
+      },
+      {
+        "title": "Agregar el tomate y el huevo, doblar y servir",
+        "time": "2–3 min",
+        "text": "Incorporar el tomate y el huevo duro. Doblar la tortilla y calentar unos instantes para que el queso se ablande. El tiempo incluye el armado del paso 4."
+      }
     ],
     "nutrition": {
       "totalKcal": 392.6,
       "maxKcal": 400,
-      "marginKcal": 7.4
-    }
+      "marginKcal": 7.4,
+      "labelled": {
+        "ingredientIds": ["rapidita", "relleno"],
+        "rows": [
+          { "name": "Carbohidratos", "unit": "g", "values": [36, 5.4] },
+          { "name": "Proteínas", "unit": "g", "values": [6.8, 5.6] },
+          { "name": "Grasas totales", "unit": "g", "values": [4.7, 1.8] },
+          { "name": "Grasas saturadas", "unit": "g", "values": [2.3, 0.4] },
+          { "name": "Fibra", "unit": "g", "values": [5.3, 1.9] },
+          { "name": "Sodio", "unit": "mg", "values": [201, 321] }
+        ]
+      }
+    },
+    "storage": [
+      "Lo ideal es comerla recién preparada.",
+      "Si sobra, enfriarla rápido y guardarla en un recipiente hermético en la heladera, a 4 °C o menos, idealmente dentro de 1 hora.",
+      "Como lleva arroz cocido, consumirla dentro de las 24 horas.",
+      "El huevo duro, guardado aparte, dura hasta 2 días en la heladera.",
+      "Recalentar hasta que esté bien caliente en todo su interior.",
+      "Para adelantar, guardar los componentes por separado y armarla al momento."
+    ],
+    "substitutions": [
+      { "ingredientId": "rapidita", "options": "Tortilla integral de otra marca" },
+      { "ingredientId": "relleno", "options": "Vegetales salteados caseros" },
+      { "ingredientId": "queso", "options": "Mozzarella o queso cremoso light" },
+      { "ingredientId": "tomate", "options": "Tomate cherry o vegetales frescos" },
+      { "ingredientId": "huevo", "options": "Pollo cocido o atún" },
+      { "ingredientId": "arroz", "options": "Arroz integral o quinoa cocida" }
+    ],
+    "substitutionNote": "No equivalen en cantidades iguales: hay que ajustar los gramos para no pasar las 400 kcal. Un reemplazo también puede cambiar los alérgenos.",
+    "allergens": ["Gluten", "Leche", "Huevo"],
+    "allergenNote": "Sin información confirmada sobre trazas de otros alérgenos. Revisar los envases."
   }
 ]

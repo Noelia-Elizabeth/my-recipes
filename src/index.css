@@ -9,6 +9,26 @@
   --color-surface-container: #ebedff;
   --color-surface-container-low: #f3f2ff;
   --color-outline-variant: #e1bfb5;
+  --color-on-background: #171b2b;
+  --color-on-surface-variant: #171b2b;
+  --color-on-accent: #ffffff;
+  --color-card: #ffffff;
+
+  /* Página de receta */
+  --color-r-panel: #ffffff;
+  --color-r-soft: #eaeff7;
+  --color-r-line: #c9d3e0;
+  --color-r-muted: #475569;
+  --color-r-accent: #1d4ed8;
+  --color-r-on-accent: #ffffff;
+  --color-r-accent-text: #1e40af;
+  --color-r-accent-soft: #dbeafe;
+  --color-r-second: #046c4e;
+  --color-r-second-soft: #d1fae5;
+  --color-r-warn: #9a3412;
+  --font-r-heading: "Plus Jakarta Sans", sans-serif;
+  --font-r-body: "Inter", sans-serif;
+  --font-r-mono: "IBM Plex Mono", monospace;
 
   --radius-DEFAULT: 0.25rem;
   --radius-lg: 0.5rem;
@@ -28,6 +48,95 @@
   --font-body-md: "Literata", serif;
   --font-label-lg: "Plus Jakarta Sans", sans-serif;
   --font-label-md: "Plus Jakarta Sans", sans-serif;
+}
+
+:root {
+  --glow-head: #2563eb;
+  --glow-tail: #10b981;
+  --glow-strength: 0.42;
+}
+
+/* Tramo de luz que recorre el borde de la ventana en sentido horario.
+   Queda sobre el fondo (z 1) y detrás del contenido (z 10). */
+.edge-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.edge-glow span {
+  --lap: 16s;
+  position: absolute;
+  width: calc(clamp(170px, 24vmax, 340px) * (1 - var(--tail) * 0.5));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow-tail) calc(var(--tail) * 100%), var(--glow-head)), transparent);
+  opacity: calc(var(--glow-strength) * (1 - var(--tail)));
+  offset-path: inset(0 round 48px);
+  offset-rotate: 0deg;
+  /* Posición fija si el dispositivo pide menos movimiento. */
+  offset-distance: calc(30% - var(--i) * 1.4%);
+  animation: glow-lap var(--lap) linear infinite;
+  animation-delay: calc(var(--i) * var(--lap) * 0.014 - var(--lap));
+}
+@keyframes glow-lap {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@media print {
+  .edge-glow { display: none; }
+}
+
+.recipe-page {
+  --r-radius: 0.75rem;
+  --r-radius-sm: 0.375rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --glow-head: #4ade80;
+  --glow-tail: #22d3ee;
+  --glow-strength: 0.38;
+  --color-primary: #ff9a73;
+  --color-secondary: #8ccbe2;
+  --color-on-surface: #ecfdf5;
+  --color-on-background: #ecfdf5;
+  --color-on-surface-variant: #ecfdf5;
+  --color-on-accent: #2a0d00;
+  --color-background: #06110f;
+  --color-surface: #06110f;
+  --color-surface-container: #1f3d37;
+  --color-surface-container-low: #0d1f1c;
+  --color-outline-variant: #2c5049;
+  --color-card: #0d1f1c;
+
+  --color-r-panel: #0d1f1c;
+  --color-r-soft: #142b28;
+  --color-r-line: #2c5049;
+  --color-r-muted: #a7cfc0;
+  --color-r-accent: #4ade80;
+  --color-r-on-accent: #052e16;
+  --color-r-accent-text: #4ade80;
+  --color-r-accent-soft: #14432a;
+  --color-r-second: #fbbf24;
+  --color-r-second-soft: #3b2506;
+  --color-r-warn: #fbbf24;
+  --font-r-heading: "Outfit", sans-serif;
+  --font-r-body: "DM Sans", sans-serif;
+  --font-r-mono: "Space Mono", monospace;
+
+  .recipe-page {
+    --r-radius: 1.5rem;
+    --r-radius-sm: 1rem;
+  }
+  .glass {
+    background: rgba(6, 17, 15, 0.8);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .animated-bg {
+    background: var(--color-background);
+  }
 }
 
 @keyframes text-shimmer {
@@ -104,7 +213,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *, *::before, *::after {
         animation: none !important;
         transition: none !important;
     }

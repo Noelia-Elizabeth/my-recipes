@@ -1,26 +1,24 @@
-import { useSyncExternalStore } from 'react';
+import EdgeGlow from './components/EdgeGlow';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import RecipeGrid from './components/RecipeGrid';
 import RecipeDetail from './components/RecipeDetail';
 import Footer from './components/Footer';
 import recipes from './data/recipes.json';
+import { recipePath } from './recipeFormats';
 
-const RECIPE_ROUTE = '#/receta/';
-
-const subscribeToHash = (callback) => {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
-};
+// Los enlaces viejos usaban #/receta/<id>.
+if (window.location.hash.startsWith('#/receta/')) {
+  window.location.replace(window.location.hash.slice(1));
+}
 
 function App() {
-  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash);
-  const recipe = hash.startsWith(RECIPE_ROUTE)
-    ? recipes.find(({ id }) => id === hash.slice(RECIPE_ROUTE.length))
-    : undefined;
+  const path = window.location.pathname.replace(/\/?$/, '/');
+  const recipe = recipes.find(({ id }) => recipePath(id) === path);
 
   return (
     <div className="animated-bg text-on-background font-body-md text-body-md min-h-screen flex flex-col selection:bg-primary/20">
+      <EdgeGlow />
       <Header />
       <main className="flex-grow pt-0">
         {recipe ? (

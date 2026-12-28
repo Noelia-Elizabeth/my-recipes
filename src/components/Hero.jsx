@@ -25,7 +25,7 @@ export default function Hero() {
           <div className="absolute -inset-1 bg-gradient-to-r from-primary to-secondary rounded-full blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
           <div className="relative flex items-center">
             <input className="w-full py-6 pl-8 pr-16 rounded-full glass text-on-surface font-body-lg text-lg border-0 focus:ring-2 focus:ring-primary shadow-2xl placeholder-on-surface/50" placeholder="Search curated recipes, ingredients..." type="text" />
-            <button className="absolute right-4 w-12 h-12 flex items-center justify-center bg-primary text-white rounded-full hover:scale-110 transition-all active:scale-90 shadow-lg">
+            <button className="absolute right-4 w-12 h-12 flex items-center justify-center bg-primary text-on-accent rounded-full hover:scale-110 transition-all active:scale-90 shadow-lg">
               <span className="material-symbols-outlined text-[28px]">search</span>
             </button>
           </div>

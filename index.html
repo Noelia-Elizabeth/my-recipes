@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-theme="light" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>My Recipes - High-End Culinary Portfolio</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme')
+          ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      } catch { /* queda el modo claro */ }
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Literata:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Literata:wght@400;500;600&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>

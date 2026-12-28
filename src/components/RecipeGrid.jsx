@@ -43,14 +43,14 @@ export default function RecipeGrid() {
   }, []);
 
   return (
-    <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-24">
+    <div className="relative z-10 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-24">
       {/* Category Filter */}
       <div className="reveal flex flex-wrap gap-4 mb-20 justify-center active">
-        <button className="px-8 py-3 rounded-full bg-primary text-white font-label-lg text-label-lg shadow-xl shadow-primary/20 hover:scale-105 transition-transform active:scale-95 magnetic-pulse">All</button>
-        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-white hover:scale-105 transition-all active:scale-95">Sweet</button>
-        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-white hover:scale-105 transition-all active:scale-95">Savory</button>
-        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-white hover:scale-105 transition-all active:scale-95">Quick Meals</button>
-        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-white hover:scale-105 transition-all active:scale-95">Desserts</button>
+        <button className="px-8 py-3 rounded-full bg-primary text-on-accent font-label-lg text-label-lg shadow-xl shadow-primary/20 hover:scale-105 transition-transform active:scale-95 magnetic-pulse">All</button>
+        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-on-accent hover:scale-105 transition-all active:scale-95">Sweet</button>
+        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-on-accent hover:scale-105 transition-all active:scale-95">Savory</button>
+        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-on-accent hover:scale-105 transition-all active:scale-95">Quick Meals</button>
+        <button className="px-8 py-3 rounded-full glass border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-secondary hover:text-on-accent hover:scale-105 transition-all active:scale-95">Desserts</button>
       </div>
 
       {/* Recipe Grid */}
