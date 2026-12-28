@@ -17,8 +17,8 @@
     "precookedNote": "con el arroz y el huevo ya cocidos",
     "times": { "prepMinutes": 5, "cookMinutes": 15, "totalMinutes": 20, "precookedMinutes": 10, "estimated": true },
     "ingredients": [
-      { "id": "rapidita", "name": "Rapidita integral Bimbo", "amount": 1, "unit": "unidad", "grams": 77, "kcal": 214, "source": "envase" },
-      { "id": "relleno", "name": "Relleno de vegetales", "detail": "Granjas del Sol, congelado", "amount": 83, "unit": "g", "kcal": 60, "source": "envase" },
+      { "id": "rapidita", "name": "Rapidita integral Bimbo", "shortName": "Rapidita", "amount": 1, "unit": "unidad", "grams": 77, "kcal": 214, "source": "envase" },
+      { "id": "relleno", "name": "Relleno de vegetales", "shortName": "Relleno", "detail": "Granjas del Sol, congelado", "amount": 83, "unit": "g", "kcal": 60, "source": "envase" },
       { "id": "queso", "name": "Queso cremoso", "detail": "Común", "amount": 20, "unit": "g", "kcal": 47.2, "source": "valor provisto, 236 kcal/100 g" },
       { "id": "tomate", "name": "Tomate en rodajas", "detail": "Fresco", "amount": 44, "unit": "g", "kcal": 7.9, "source": "tabla estándar" },
       { "id": "huevo", "name": "Huevo duro", "amount": 0.5, "unit": "unidad", "kcal": 37.5, "source": "estimado" },
@@ -249,5 +249,78 @@
     ],
     "allergens": ["Gluten (fideos de trigo)", "Pescado (atún)", "Leche (CasanCrem)"],
     "allergenNote": "Sin información confirmada sobre posibles trazas. Revisar los envases."
+  },
+  {
+    "id": "merluza-arroz-blanco",
+    "title": "Merluza con arroz blanco",
+    "alternateNames": ["Merluza rebozada con arroz", "Pescado rebozado con arroz blanco", "Merluza al horno con arroz", "Merluza en air fryer con arroz"],
+    "emoji": "🐟",
+    "image": "/recipes/merluza-arroz-blanco.svg",
+    "description": "Merluza rebozada, dorada al horno o en air fryer, con arroz blanco y un toque de limón, sin aceite agregado. Un plato sencillo para una persona, listo en unos 14 minutos.",
+    "author": "Max",
+    "datePublished": "2026-12-28",
+    "meal": "Almuerzo o cena",
+    "category": "Plato principal",
+    "highlight": "Rápida",
+    "tags": ["Baja en calorías", "Alta en proteínas", "Rápida", "Sencilla", "Pescado", "Sin fritura"],
+    "keywords": ["merluza", "merluza rebozada", "pescado", "arroz", "horno", "air fryer", "almuerzo", "cena"],
+    "servings": 1,
+    "servingName": "plato de unos 205 g",
+    "times": { "prepMinutes": 2, "cookMinutes": 12, "totalMinutes": 14, "note": "El arroz y la merluza se cocinan a la vez", "estimated": true },
+    "ingredients": [
+      { "id": "merluza", "name": "Merluza rebozada", "detail": "Producto envasado", "amount": 1, "unit": "unidad", "grams": 130, "kcal": 202, "source": "envase" },
+      { "id": "arroz", "name": "Arroz blanco", "detail": "Pesado crudo", "amount": 30, "unit": "g", "kcal": 98, "source": "estimado" }
+    ],
+    "toTaste": ["Sal", "Pimienta", "Limón"],
+    "optionalIngredients": ["Perejil", "Ajo", "Pimentón"],
+    "ingredientsNote": "Sin aceite agregado. El total no suma los condimentos ni los opcionales.",
+    "steps": [
+      {
+        "title": "Hervir el arroz",
+        "time": "10–12 min",
+        "text": "Hervir {arroz} de arroz crudo en agua con sal, hasta que esté tierno. Mientras tanto, cocinar la merluza (paso 2)."
+      },
+      {
+        "title": "Cocinar la merluza",
+        "time": "8–10 min",
+        "text": "Cocinar {merluza} de merluza rebozada en horno o air fryer a 180 °C, hasta que esté completamente cocida."
+      },
+      {
+        "title": "Escurrir y servir",
+        "text": "Escurrir el arroz y servirlo junto con la merluza."
+      },
+      {
+        "title": "Condimentar",
+        "text": "Agregar pimienta y limón a gusto. El perejil, el ajo y el pimentón son opcionales."
+      }
+    ],
+    "tools": ["Olla", "Colador", "Horno o air fryer", "Plato", "Utensilios de cocina"],
+    "tips": [
+      "No agregar aceite, para mantener las calorías calculadas.",
+      "No cocinar de más la merluza, para que no quede seca.",
+      "Si se pesa el arroz ya cocido, escurrirlo bien antes: 30 g crudos rinden unos 75 g cocidos."
+    ],
+    "nutrition": {
+      "totalKcal": 300,
+      "kcalEstimated": true,
+      "labelled": {
+        "ingredientIds": ["merluza"],
+        "rows": [
+          { "name": "Carbohidratos", "unit": "g", "values": [16] },
+          { "name": "Proteínas", "unit": "g", "values": [14] },
+          { "name": "Grasas totales", "unit": "g", "values": [9.3] },
+          { "name": "Grasas saturadas", "unit": "g", "values": [1.3] },
+          { "name": "Fibra", "unit": "g", "values": [1.3] },
+          { "name": "Sodio", "unit": "mg", "values": [270] }
+        ]
+      }
+    },
+    "storage": [
+      "Guía general: en la heladera, en un recipiente hermético, dura hasta 2 días.",
+      "Se puede congelar, preferentemente la merluza y el arroz por separado.",
+      "Recalentar en microondas o en sartén, hasta que esté bien caliente."
+    ],
+    "allergens": ["Pescado", "Trigo", "Gluten"],
+    "allergenNote": "Según los ingredientes del envase de la merluza. Sin información confirmada sobre posibles trazas."
   }
 ]

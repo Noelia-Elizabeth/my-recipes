@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  estimatedValue, formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd, totalKcal,
+  estimatedValue, formatAmount, formatDate, formatNumber, ingredientName, labelledNote, labelledTotal, stepText, toContext, toJsonLd, totalKcal,
 } from '../recipeFormats';
 
 const SCALES = [1, 2, 4];
@@ -180,24 +180,27 @@ function Steps({ recipe, scale }) {
 
 function LabelledNutrients({ recipe }) {
   const { labelled } = recipe.nutrition;
+  const products = labelled.ingredientIds.map((id) => recipe.ingredients.find((item) => item.id === id));
+  const showSum = products.length > 1;
   return (
     <div>
       <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
-      <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
+      <p className="text-sm text-r-muted mb-3">{labelledNote(recipe)}</p>
       <table className="w-full font-r-mono text-xs border border-r-line">
         <thead className="bg-r-soft">
           <tr>
             <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
-            <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
-            <th scope="col" className="p-2 text-right font-normal">Relleno</th>
-            <th scope="col" className="p-2 text-right font-normal">Suma</th>
+            {showSum && products.map(({ id, name, shortName }) => (
+              <th key={id} scope="col" className="p-2 text-right font-normal">{shortName ?? name}</th>
+            ))}
+            <th scope="col" className="p-2 text-right font-normal">{showSum ? 'Suma' : products[0].name}</th>
           </tr>
         </thead>
         <tbody>
           {labelled.rows.map((row) => (
             <tr key={row.name} className="border-t border-r-line">
               <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
-              {row.values.map((value, index) => (
+              {showSum && row.values.map((value, index) => (
                 <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
               ))}
               <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>

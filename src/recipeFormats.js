@@ -38,6 +38,13 @@ export const missingLabels = (recipe) =>
     .filter(({ id }) => !recipe.nutrition.labelled.ingredientIds.includes(id))
     .map(({ name }) => name.toLowerCase());
 
+// Con un solo envase no hay nada que sumar: son los datos de ese producto.
+export const labelledNote = (recipe) => {
+  const names = recipe.nutrition.labelled.ingredientIds.map((id) => ingredientName(recipe, id));
+  const missing = missingLabels(recipe);
+  return `${names.length > 1 ? 'Suma parcial' : 'Dato parcial, solo'} de ${names.join(' y ')}. ${missing.length > 1 ? 'Faltan' : 'Falta'}: ${missing.join(', ')}.`;
+};
+
 const estimatedNutrients = ({ nutrition: { estimated, kcalEstimated, pendingNote } }) => {
   if (!estimated) {
     const notes = [kcalEstimated && 'Calorías estimadas.', pendingNote].filter(Boolean);
@@ -123,7 +130,7 @@ export const toContext = (recipe) => {
     ...(recipe.tips ? ['## Consejos', ...recipe.tips.map((tip) => `- ${tip}`)] : []),
     ...(labelled ? [
       '## Nutrientes de envase',
-      `Suma parcial de ${labelled.ingredientIds.map((id) => ingredientName(recipe, id)).join(' y ')}. Faltan: ${missingLabels(recipe).join(', ')}.`,
+      labelledNote(recipe),
       ...labelled.rows.map((row) => `- ${row.name}: ${formatNumber(labelledTotal(row))} ${row.unit}`),
     ] : []),
     ...(estimatedNutrition ? [
