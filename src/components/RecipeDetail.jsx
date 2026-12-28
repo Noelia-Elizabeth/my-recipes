@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd,
+  estimatedValue, formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd,
 } from '../recipeFormats';
 
 const SCALES = [1, 2, 4];
@@ -60,7 +60,8 @@ function Summary({ recipe }) {
             <dt className="uppercase text-r-accent-text">Tiempo{times.estimated && ' (estimado)'}</dt>
             <dd>{times.prepMinutes} min prep · {times.cookMinutes} min cocción</dd>
             <dd>{times.totalMinutes} min en total</dd>
-            <dd className="text-r-muted">{times.precookedMinutes} min {recipe.precookedNote}</dd>
+            {times.precookedMinutes && <dd className="text-r-muted">{times.precookedMinutes} min {recipe.precookedNote}</dd>}
+            {times.note && <dd className="text-r-muted">{times.note}</dd>}
           </div>
           <div>
             <dt className="uppercase text-r-second">Por porción</dt>
@@ -122,6 +123,13 @@ function Ingredients({ recipe, scale, setScale }) {
           </tr>
         </tfoot>
       </table>
+      {(recipe.toTaste || recipe.optionalIngredients) && (
+        <dl className="mt-4 pt-4 border-t border-r-line space-y-1">
+          {recipe.toTaste && <div><dt className="inline font-bold">A gusto: </dt><dd className="inline">{recipe.toTaste.join(', ')}</dd></div>}
+          {recipe.optionalIngredients && <div><dt className="inline font-bold">Opcional: </dt><dd className="inline">{recipe.optionalIngredients.join(', ')}</dd></div>}
+        </dl>
+      )}
+      {recipe.ingredientsNote && <p className="text-sm text-r-muted mt-2">{recipe.ingredientsNote}</p>}
       {scale > 1 && (
         <p className="text-sm text-r-muted mt-2">Rinde {recipe.servings * scale} porciones de {formatNumber(nutrition.totalKcal)} kcal cada una.</p>
       )}
@@ -136,6 +144,7 @@ function Steps({ recipe, scale }) {
         <h2 className={HEADING}>Paso a paso</h2>
         <span className="font-r-mono text-sm uppercase text-r-second">{recipe.steps.length} pasos</span>
       </div>
+      {recipe.tools && <p className="mb-4"><strong>Utensilios:</strong> {recipe.tools.join(', ')}</p>}
       <ol className="grow flex flex-col gap-4">
         {recipe.steps.map((step, index) => (
           <li key={step.title} className="grow bg-r-soft rounded-(--r-radius-sm) p-4">
@@ -147,14 +156,77 @@ function Steps({ recipe, scale }) {
           </li>
         ))}
       </ol>
+      {recipe.tips && (
+        <div className="mt-5">
+          <h3 className="font-r-heading font-bold text-lg mb-2">Consejos</h3>
+          <ul className="list-disc pl-5 space-y-1 marker:text-r-accent-text">
+            {recipe.tips.map((tip) => <li key={tip}>{tip}</li>)}
+          </ul>
+        </div>
+      )}
       <p className="text-sm text-r-muted mt-4">Los tiempos son estimados.</p>
     </section>
   );
 }
 
+function LabelledNutrients({ recipe }) {
+  const { labelled } = recipe.nutrition;
+  return (
+    <div>
+      <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
+      <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
+      <table className="w-full font-r-mono text-xs border border-r-line">
+        <thead className="bg-r-soft">
+          <tr>
+            <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
+            <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
+            <th scope="col" className="p-2 text-right font-normal">Relleno</th>
+            <th scope="col" className="p-2 text-right font-normal">Suma</th>
+          </tr>
+        </thead>
+        <tbody>
+          {labelled.rows.map((row) => (
+            <tr key={row.name} className="border-t border-r-line">
+              <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
+              {row.values.map((value, index) => (
+                <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
+              ))}
+              <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function EstimatedNutrients({ estimated }) {
+  return (
+    <div>
+      <h3 className="font-r-heading font-bold text-lg">Nutrientes estimados</h3>
+      <p className="text-sm text-r-muted mb-3">{estimated.note}</p>
+      <table className="w-full font-r-mono text-sm border border-r-line">
+        <thead className="bg-r-soft">
+          <tr>
+            <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
+            <th scope="col" className="p-2 text-right font-normal">Cantidad aprox.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {estimated.rows.map((row) => (
+            <tr key={row.name} className="border-t border-r-line">
+              <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
+              <td className={`p-2 text-right ${row.value === null ? 'text-r-muted' : 'font-bold'}`}>{estimatedValue(row)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Nutrition({ recipe }) {
   const { nutrition } = recipe;
-  const { labelled } = nutrition;
   return (
     <section className={`${PANEL} p-6 grow flex flex-col justify-between gap-6`}>
       <div className="border-b border-r-line pb-4">
@@ -165,31 +237,8 @@ function Nutrition({ recipe }) {
         <dt>Calorías totales</dt>
         <dd className="font-r-mono font-bold">{formatNumber(nutrition.totalKcal)} kcal</dd>
       </dl>
-      <div>
-        <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
-        <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
-        <table className="w-full font-r-mono text-xs border border-r-line">
-          <thead className="bg-r-soft">
-            <tr>
-              <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
-              <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
-              <th scope="col" className="p-2 text-right font-normal">Relleno</th>
-              <th scope="col" className="p-2 text-right font-normal">Suma</th>
-            </tr>
-          </thead>
-          <tbody>
-            {labelled.rows.map((row) => (
-              <tr key={row.name} className="border-t border-r-line">
-                <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
-                {row.values.map((value, index) => (
-                  <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
-                ))}
-                <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {nutrition.labelled && <LabelledNutrients recipe={recipe} />}
+      {nutrition.estimated && <EstimatedNutrients estimated={nutrition.estimated} />}
       <div className="bg-r-soft border border-r-line rounded-(--r-radius-sm) p-4">
         <h3 className="font-r-mono text-sm uppercase text-r-warn mb-1">Alérgenos</h3>
         <p>Contiene: <strong>{recipe.allergens.join(', ')}</strong>.</p>
@@ -263,10 +312,11 @@ export default function RecipeDetail({ recipe }) {
             <div className="flex flex-col gap-6 min-w-0">
               <Steps recipe={recipe} scale={scale} />
               <Storage recipe={recipe} />
-              <Substitutions recipe={recipe} />
+              {recipe.substitutions && <Substitutions recipe={recipe} />}
             </div>
           </div>
-          <p className="text-sm text-r-muted mt-6">Autor: {recipe.author} · Publicada el {formatDate(recipe.datePublished)}</p>
+          {recipe.tags && <p className="text-sm text-r-muted mt-6">Etiquetas: {recipe.tags.join(', ')}</p>}
+          <p className={`text-sm text-r-muted ${recipe.tags ? 'mt-1' : 'mt-6'}`}>Autor: {recipe.author} · Publicada el {formatDate(recipe.datePublished)}</p>
         </>
       ) : (
         <div className={`${PANEL} p-6`}>

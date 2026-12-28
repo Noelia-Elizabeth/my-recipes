@@ -22,6 +22,9 @@ export const stepText = (recipe, step, scale = 1) =>
 
 export const labelledTotal = ({ values }) => values.reduce((sum, value) => sum + value, 0);
 
+export const estimatedValue = ({ value, unit }) =>
+  value === null ? 'No determinado' : `${formatNumber(value)} ${unit}`;
+
 export const ingredientName = (recipe, id) =>
   recipe.ingredients.find((item) => item.id === id).name;
 
@@ -31,6 +34,19 @@ export const missingLabels = (recipe) =>
   recipe.ingredients
     .filter(({ id }) => !recipe.nutrition.labelled.ingredientIds.includes(id))
     .map(({ name }) => name.toLowerCase());
+
+const estimatedNutrients = ({ nutrition: { estimated } }) => {
+  if (!estimated) return {};
+  const missing = estimated.rows.filter(({ value }) => value === null).map(({ name }) => name);
+  return {
+    description: `${estimated.note}${missing.length ? ` No determinado: ${missing.join(', ')}.` : ''}`,
+    ...Object.fromEntries(
+      estimated.rows
+        .filter(({ value }) => value !== null)
+        .map(({ schema, value, unit }) => [schema, `${value} ${unit}`]),
+    ),
+  };
+};
 
 export const toJsonLd = (recipe, origin = '') => ({
   '@context': 'https://schema.org',
@@ -44,14 +60,19 @@ export const toJsonLd = (recipe, origin = '') => ({
   author: { '@type': 'Person', name: recipe.author },
   datePublished: recipe.datePublished,
   recipeCategory: `${recipe.category}, ${recipe.meal}`,
-  keywords: recipe.keywords.join(', '),
+  keywords: [...(recipe.tags ?? []), ...recipe.keywords].join(', '),
   prepTime: `PT${recipe.times.prepMinutes}M`,
   cookTime: `PT${recipe.times.cookMinutes}M`,
   totalTime: `PT${recipe.times.totalMinutes}M`,
   recipeYield: String(recipe.servings),
-  recipeIngredient: recipe.ingredients.map(
-    (item) => `${formatAmount(item)} de ${item.name}${item.detail ? ` (${item.detail})` : ''}`,
-  ),
+  recipeIngredient: [
+    ...recipe.ingredients.map(
+      (item) => `${formatAmount(item)} de ${item.name}${item.detail ? ` (${item.detail})` : ''}`,
+    ),
+    ...(recipe.toTaste ?? []).map((name) => `${name}, a gusto`),
+    ...(recipe.optionalIngredients ?? []).map((name) => `${name} (opcional)`),
+  ],
+  tool: recipe.tools,
   recipeInstructions: recipe.steps.map((step) => ({
     '@type': 'HowToStep',
     name: step.title,
@@ -61,12 +82,13 @@ export const toJsonLd = (recipe, origin = '') => ({
     '@type': 'NutritionInformation',
     servingSize: `1 ${recipe.servingName}`,
     calories: `${recipe.nutrition.totalKcal} kcal`,
+    ...estimatedNutrients(recipe),
   },
 });
 
 export const toContext = (recipe) => {
   const { nutrition, times } = recipe;
-  const { labelled } = nutrition;
+  const { labelled, estimated: estimatedNutrition } = nutrition;
   const estimated = times.estimated ? ' (estimado)' : '';
   return [
     `# ${recipe.title}`,
@@ -74,29 +96,44 @@ export const toContext = (recipe) => {
     recipe.description,
     `- Autor: ${recipe.author}. Fecha: ${formatDate(recipe.datePublished)}`,
     `- Momento y categoría: ${recipe.meal}, ${recipe.category}`,
+    ...(recipe.tags ? [`- Etiquetas: ${recipe.tags.join(', ')}`] : []),
     `- Porciones: ${recipe.servings} (${recipe.servingName})`,
-    `- Tiempo${estimated}: ${times.prepMinutes} min de preparación, ${times.cookMinutes} min de cocción, ${times.totalMinutes} min en total. ${times.precookedMinutes} min ${recipe.precookedNote}`,
+    `- Tiempo${estimated}: ${times.prepMinutes} min de preparación, ${times.cookMinutes} min de cocción, ${times.totalMinutes} min en total.${times.precookedMinutes ? ` ${times.precookedMinutes} min ${recipe.precookedNote}` : ''}${times.note ? ` ${times.note}.` : ''}`,
     `- Calorías por porción: ${formatNumber(nutrition.totalKcal)} kcal`,
     '## Ingredientes',
     ...recipe.ingredients.map(
       (item) =>
         `- ${item.name}${item.detail ? ` (${item.detail})` : ''}: ${formatAmount(item)}, ${formatNumber(item.kcal)} kcal [dato: ${item.source}]`,
     ),
+    ...(recipe.toTaste ? [`- A gusto: ${recipe.toTaste.join(', ')}`] : []),
+    ...(recipe.optionalIngredients ? [`- Opcional: ${recipe.optionalIngredients.join(', ')}`] : []),
+    ...(recipe.ingredientsNote ? [recipe.ingredientsNote] : []),
+    ...(recipe.tools ? ['## Utensilios', ...recipe.tools.map((tool) => `- ${tool}`)] : []),
     '## Paso a paso',
     ...recipe.steps.map(
       (step, index) =>
         `${index + 1}. ${step.title}${step.time ? ` (${step.time}, estimado)` : ''}: ${stepText(recipe, step)}`,
     ),
-    '## Nutrientes de envase',
-    `Suma parcial de ${labelled.ingredientIds.map((id) => ingredientName(recipe, id)).join(' y ')}. Faltan: ${missingLabels(recipe).join(', ')}.`,
-    ...labelled.rows.map((row) => `- ${row.name}: ${formatNumber(labelledTotal(row))} ${row.unit}`),
+    ...(recipe.tips ? ['## Consejos', ...recipe.tips.map((tip) => `- ${tip}`)] : []),
+    ...(labelled ? [
+      '## Nutrientes de envase',
+      `Suma parcial de ${labelled.ingredientIds.map((id) => ingredientName(recipe, id)).join(' y ')}. Faltan: ${missingLabels(recipe).join(', ')}.`,
+      ...labelled.rows.map((row) => `- ${row.name}: ${formatNumber(labelledTotal(row))} ${row.unit}`),
+    ] : []),
+    ...(estimatedNutrition ? [
+      '## Nutrientes estimados por porción',
+      estimatedNutrition.note,
+      ...estimatedNutrition.rows.map((row) => `- ${row.name}: ${estimatedValue(row)}`),
+    ] : []),
     '## Conservación',
     ...recipe.storage.map((tip) => `- ${tip}`),
-    '## Reemplazos',
-    ...recipe.substitutions.map(
-      ({ ingredientId, options }) => `- ${ingredientName(recipe, ingredientId)}: ${options}`,
-    ),
-    recipe.substitutionNote,
+    ...(recipe.substitutions ? [
+      '## Reemplazos',
+      ...recipe.substitutions.map(
+        ({ ingredientId, options }) => `- ${ingredientName(recipe, ingredientId)}: ${options}`,
+      ),
+      recipe.substitutionNote,
+    ] : []),
     '## Alérgenos',
     `Contiene: ${recipe.allergens.join(', ')}. ${recipe.allergenNote}`,
   ].join('\n');

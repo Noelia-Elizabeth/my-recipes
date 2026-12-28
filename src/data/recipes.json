@@ -83,5 +83,84 @@
     "substitutionNote": "No equivalen en cantidades iguales: hay que ajustar los gramos para mantener las calorías. Un reemplazo también puede cambiar los alérgenos.",
     "allergens": ["Gluten", "Leche", "Huevo"],
     "allergenNote": "Sin información confirmada sobre trazas de otros alérgenos. Revisar los envases."
+  },
+  {
+    "id": "tostada-huevo-palta",
+    "title": "Tostada con huevo y palta",
+    "alternateNames": ["Tostada de palta y huevo", "Tostada de aguacate con huevo", "Avocado toast con huevo"],
+    "emoji": "🥑",
+    "image": "/recipes/tostada-huevo-palta.svg",
+    "description": "Tostada crocante con palta pisada y huevo a la sartén, sin aceite agregado. Se prepara en unos 10 minutos y sirve de desayuno o merienda.",
+    "author": "Max",
+    "datePublished": "2026-12-28",
+    "meal": "Desayuno o merienda",
+    "category": "Snack / desayuno",
+    "highlight": "Vegetariana",
+    "tags": ["Vegetariana", "Rápida", "Fácil", "Saludable", "Alta en grasas saludables", "Fuente de proteínas", "Una porción"],
+    "keywords": ["tostada", "huevo", "palta", "aguacate", "desayuno", "merienda"],
+    "servings": 1,
+    "servingName": "tostada",
+    "times": { "prepMinutes": 5, "cookMinutes": 5, "totalMinutes": 10, "note": "El huevo se cocina mientras se tuesta el pan", "estimated": true },
+    "ingredients": [
+      { "id": "pan", "name": "Pan", "detail": "Peso aproximado, antes de tostar", "amount": 1, "unit": "unidad", "grams": 25, "kcal": 55, "source": "estimado" },
+      { "id": "huevo", "name": "Huevo", "detail": "Pesado crudo", "amount": 0.5, "unit": "unidad", "grams": 25, "kcal": 36, "source": "tabla estándar" },
+      { "id": "palta", "name": "Palta", "detail": "Cruda, sin cáscara ni carozo", "amount": 36, "unit": "g", "kcal": 58, "source": "tabla estándar" }
+    ],
+    "toTaste": ["Sal", "Pimienta negra"],
+    "optionalIngredients": ["Jugo de limón", "Pimentón dulce", "Ají molido"],
+    "ingredientsNote": "Sin aceite agregado. El total es aproximado: depende de las marcas y los tamaños reales, y no suma los condimentos ni los opcionales.",
+    "steps": [
+      {
+        "title": "Tostar el pan",
+        "time": "2–3 min",
+        "text": "Tostar el pan hasta que esté dorado y crocante. Mientras tanto, se puede cocinar el huevo (paso 3)."
+      },
+      {
+        "title": "Pisar la palta",
+        "text": "Pisar {palta} de palta con un tenedor. Agregar sal, pimienta y, opcionalmente, unas gotas de limón."
+      },
+      {
+        "title": "Cocinar el huevo",
+        "time": "2–3 min",
+        "text": "Cocinar {huevo} de huevo en una sartén antiadherente, a fuego bajo-medio, hasta que la clara esté cocida."
+      },
+      {
+        "title": "Untar la palta",
+        "text": "Untar la palta pisada sobre la tostada."
+      },
+      {
+        "title": "Agregar el huevo y servir",
+        "text": "Colocar el huevo encima y condimentar. El pimentón dulce y el ají molido son opcionales."
+      }
+    ],
+    "tools": ["Tostadora o sartén", "Sartén antiadherente", "Tenedor", "Cuchillo", "Plato"],
+    "tips": [
+      "No agregar aceite si se quieren mantener las calorías calculadas.",
+      "Pesar la palta sin cáscara ni carozo.",
+      "No cocinar demasiado el huevo, para que no quede seco."
+    ],
+    "nutrition": {
+      "totalKcal": 149,
+      "estimated": {
+        "note": "Valores estimados y parciales, sin etiquetas de productos específicos.",
+        "rows": [
+          { "name": "Carbohidratos", "unit": "g", "value": 13, "schema": "carbohydrateContent" },
+          { "name": "Proteínas", "unit": "g", "value": 5.5, "schema": "proteinContent" },
+          { "name": "Grasas totales", "unit": "g", "value": 8.5, "schema": "fatContent" },
+          { "name": "Grasas saturadas", "unit": "g", "value": 2, "schema": "saturatedFatContent" },
+          { "name": "Fibra", "unit": "g", "value": 2.5, "schema": "fiberContent" },
+          { "name": "Sodio", "unit": "mg", "value": null, "schema": "sodiumContent" }
+        ]
+      }
+    },
+    "storage": [
+      "Preferentemente, consumirla recién preparada.",
+      "Si se guarda, refrigerarla en un recipiente hermético.",
+      "Consumirla dentro de las 24 horas, como guía general.",
+      "No se recomienda congelar la tostada armada.",
+      "Recalentar el huevo completamente antes de consumir."
+    ],
+    "allergens": ["Gluten (pan)", "Huevo"],
+    "allergenNote": "Sin información confirmada sobre posibles trazas. Revisar los envases."
   }
 ]
