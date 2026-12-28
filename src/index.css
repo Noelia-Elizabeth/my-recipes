@@ -53,7 +53,7 @@
 :root {
   --glow-head: #2563eb;
   --glow-tail: #10b981;
-  --glow-strength: 0.42;
+  --glow-strength: 0.85;
 }
 
 /* Tramo de luz que recorre el borde de la ventana en sentido horario.
@@ -64,6 +64,11 @@
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  /* Trama de puntitos: la luz solo se ve a través de ellos. */
+  --dot: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.72) 1px, rgb(0 0 0 / 0.34) 2.2px, rgb(0 0 0 / 0.1) 3.4px, transparent 4.6px);
+  mask-image: var(--dot), var(--dot);
+  mask-size: 11px 11px;
+  mask-position: 0 0, 5.5px 5.5px;
 }
 .edge-glow span {
   --lap: 16s;
@@ -97,7 +102,7 @@
   color-scheme: dark;
   --glow-head: #4ade80;
   --glow-tail: #22d3ee;
-  --glow-strength: 0.38;
+  --glow-strength: 0.85;
   --color-primary: #ff9a73;
   --color-secondary: #8ccbe2;
   --color-on-surface: #ecfdf5;
