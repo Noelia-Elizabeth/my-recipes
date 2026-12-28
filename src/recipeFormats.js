@@ -76,7 +76,7 @@ export const toContext = (recipe) => {
     `- Momento y categoría: ${recipe.meal}, ${recipe.category}`,
     `- Porciones: ${recipe.servings} (${recipe.servingName})`,
     `- Tiempo${estimated}: ${times.prepMinutes} min de preparación, ${times.cookMinutes} min de cocción, ${times.totalMinutes} min en total. ${times.precookedMinutes} min ${recipe.precookedNote}`,
-    `- Calorías por porción: ${formatNumber(nutrition.totalKcal)} kcal (objetivo máximo: ${formatNumber(nutrition.maxKcal)} kcal; margen: ${formatNumber(nutrition.marginKcal)} kcal)`,
+    `- Calorías por porción: ${formatNumber(nutrition.totalKcal)} kcal`,
     '## Ingredientes',
     ...recipe.ingredients.map(
       (item) =>

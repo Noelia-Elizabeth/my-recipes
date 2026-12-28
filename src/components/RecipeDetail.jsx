@@ -46,7 +46,7 @@ function Summary({ recipe }) {
     <div className={`${PANEL} grid grid-cols-1 lg:grid-cols-2 overflow-hidden mb-6`}>
       <div className="p-6 md:p-8">
         <div className="flex flex-wrap gap-2 mb-4">
-          <span className={`${CHIP} bg-r-accent-soft text-r-accent-text`}>Hasta {formatNumber(nutrition.maxKcal)} kcal</span>
+          <span className={`${CHIP} bg-r-accent-soft text-r-accent-text`}>{recipe.highlight}</span>
           <span className={`${CHIP} bg-r-soft`}>{recipe.meal}</span>
           <span className={`${CHIP} bg-r-soft`}>{recipe.category}</span>
           <span className={`${CHIP} bg-r-soft`}>{recipe.servings} {recipe.servings === 1 ? 'porción' : 'porciones'}</span>
@@ -54,7 +54,6 @@ function Summary({ recipe }) {
         <h1 className="font-r-heading text-3xl md:text-5xl font-bold tracking-tight leading-tight mb-3">
           <span aria-hidden="true">{recipe.emoji}</span> {recipe.title}
         </h1>
-        <p className="text-lg font-semibold mb-3">Objetivo: máximo {formatNumber(nutrition.maxKcal)} kcal</p>
         <p className="text-r-muted text-lg mb-6">{recipe.description}</p>
         <dl className="grid sm:grid-cols-2 gap-4 border-t border-r-line pt-5 font-r-mono text-sm">
           <div>
@@ -111,7 +110,7 @@ function Ingredients({ recipe, scale, setScale }) {
                   </span>
                 </label>
               </td>
-              <td className="py-3 pr-2 text-right font-r-mono text-sm text-r-accent-text">{formatAmount(item, scale)}</td>
+              <td className="py-3 pr-2 text-right font-r-mono text-sm text-r-accent-text">{formatAmount(item, scale).replace(' g)', '\u00a0g)')}</td>
               <td className="py-3 text-right font-r-mono text-sm">{formatNumber(item.kcal * scale)}</td>
             </tr>
           ))}
@@ -132,14 +131,14 @@ function Ingredients({ recipe, scale, setScale }) {
 
 function Steps({ recipe, scale }) {
   return (
-    <section className={`${PANEL} p-6`}>
+    <section className={`${PANEL} p-6 grow flex flex-col`}>
       <div className="flex items-center justify-between gap-3 border-b border-r-line pb-4 mb-4">
         <h2 className={HEADING}>Paso a paso</h2>
         <span className="font-r-mono text-sm uppercase text-r-second">{recipe.steps.length} pasos</span>
       </div>
-      <ol className="space-y-4">
+      <ol className="grow flex flex-col gap-4">
         {recipe.steps.map((step, index) => (
-          <li key={step.title} className="bg-r-soft rounded-(--r-radius-sm) p-4">
+          <li key={step.title} className="grow bg-r-soft rounded-(--r-radius-sm) p-4">
             <div className="flex items-baseline justify-between gap-3 mb-1">
               <h3 className="font-r-heading font-bold text-lg leading-snug">{String(index + 1).padStart(2, '0')}. {step.title}</h3>
               {step.time && <span className="font-r-mono text-xs text-r-accent-text whitespace-nowrap">{step.time}</span>}
@@ -156,48 +155,41 @@ function Steps({ recipe, scale }) {
 function Nutrition({ recipe }) {
   const { nutrition } = recipe;
   const { labelled } = nutrition;
-  const stats = [
-    ['Calorías totales', nutrition.totalKcal],
-    ['Objetivo máximo', nutrition.maxKcal],
-    ['Margen disponible', nutrition.marginKcal],
-  ];
   return (
-    <section className={`${PANEL} p-6`}>
-      <div className="border-b border-r-line pb-4 mb-4">
+    <section className={`${PANEL} p-6 grow flex flex-col justify-between gap-6`}>
+      <div className="border-b border-r-line pb-4">
         <h2 className={HEADING}>Información nutricional</h2>
         <p className="text-sm text-r-muted">Por porción</p>
       </div>
-      <dl className="mb-6">
-        {stats.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-3 py-1.5">
-            <dt>{label}</dt>
-            <dd className="font-r-mono font-bold">{formatNumber(value)} kcal</dd>
-          </div>
-        ))}
+      <dl className="flex justify-between gap-3">
+        <dt>Calorías totales</dt>
+        <dd className="font-r-mono font-bold">{formatNumber(nutrition.totalKcal)} kcal</dd>
       </dl>
-      <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
-      <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
-      <table className="w-full font-r-mono text-xs border border-r-line mb-6">
-        <thead className="bg-r-soft">
-          <tr>
-            <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
-            <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
-            <th scope="col" className="p-2 text-right font-normal">Relleno</th>
-            <th scope="col" className="p-2 text-right font-normal">Suma</th>
-          </tr>
-        </thead>
-        <tbody>
-          {labelled.rows.map((row) => (
-            <tr key={row.name} className="border-t border-r-line">
-              <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
-              {row.values.map((value, index) => (
-                <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
-              ))}
-              <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>
+      <div>
+        <h3 className="font-r-heading font-bold text-lg">Nutrientes de envase</h3>
+        <p className="text-sm text-r-muted mb-3">Suma parcial. Faltan: {missingLabels(recipe).join(', ')}.</p>
+        <table className="w-full font-r-mono text-xs border border-r-line">
+          <thead className="bg-r-soft">
+            <tr>
+              <th scope="col" className="p-2 text-left font-normal">Nutriente</th>
+              <th scope="col" className="p-2 text-right font-normal">Rapidita</th>
+              <th scope="col" className="p-2 text-right font-normal">Relleno</th>
+              <th scope="col" className="p-2 text-right font-normal">Suma</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {labelled.rows.map((row) => (
+              <tr key={row.name} className="border-t border-r-line">
+                <th scope="row" className="p-2 text-left font-normal">{row.name}</th>
+                {row.values.map((value, index) => (
+                  <td key={labelled.ingredientIds[index]} className="p-2 text-right">{formatNumber(value)}</td>
+                ))}
+                <td className="p-2 text-right font-bold whitespace-nowrap">{formatNumber(labelledTotal(row))} {row.unit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="bg-r-soft border border-r-line rounded-(--r-radius-sm) p-4">
         <h3 className="font-r-mono text-sm uppercase text-r-warn mb-1">Alérgenos</h3>
         <p>Contiene: <strong>{recipe.allergens.join(', ')}</strong>.</p>
@@ -207,21 +199,33 @@ function Nutrition({ recipe }) {
   );
 }
 
+// Arranca cerrado. Comparten name, así que al abrir uno se cierra el otro.
+// El contenido queda en la página aunque no se vea.
+function CollapsiblePanel({ title, children }) {
+  return (
+    <details name="recipe-extras" className={`${PANEL} group`}>
+      <summary className="flex items-center justify-between gap-3 p-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <h2 className={HEADING}>{title}</h2>
+        <span aria-hidden="true" className="material-symbols-outlined text-r-accent-text transition-transform group-open:rotate-180">expand_more</span>
+      </summary>
+      <div className="mx-6 mb-6 pt-4 border-t border-r-line">{children}</div>
+    </details>
+  );
+}
+
 function Storage({ recipe }) {
   return (
-    <section className={`${PANEL} p-6`}>
-      <h2 className={`${HEADING} border-b border-r-line pb-4 mb-4`}>Conservación</h2>
+    <CollapsiblePanel title="Conservación">
       <ul className="list-disc pl-5 space-y-2 marker:text-r-accent-text">
         {recipe.storage.map((tip) => <li key={tip}>{tip}</li>)}
       </ul>
-    </section>
+    </CollapsiblePanel>
   );
 }
 
 function Substitutions({ recipe }) {
   return (
-    <section className={`${PANEL} p-6`}>
-      <h2 className={`${HEADING} border-b border-r-line pb-4 mb-2`}>Reemplazos</h2>
+    <CollapsiblePanel title="Reemplazos">
       <table className="w-full text-left">
         <thead className="sr-only">
           <tr><th scope="col">Ingrediente</th><th scope="col">Reemplazo posible</th></tr>
@@ -236,7 +240,7 @@ function Substitutions({ recipe }) {
         </tbody>
       </table>
       <p className="text-sm text-r-muted mt-3">{recipe.substitutionNote}</p>
-    </section>
+    </CollapsiblePanel>
   );
 }
 
@@ -250,14 +254,17 @@ export default function RecipeDetail({ recipe }) {
       {view === 'human' ? (
         <>
           <Summary recipe={recipe} />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <Ingredients recipe={recipe} scale={scale} setScale={setScale} />
-            <Steps recipe={recipe} scale={scale} />
-            <Nutrition recipe={recipe} />
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-6">
-            <Storage recipe={recipe} />
-            <Substitutions recipe={recipe} />
+          {/* Las columnas miden lo mismo: en la más corta crece Paso a paso o Información nutricional. */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-6 min-w-0">
+              <Ingredients recipe={recipe} scale={scale} setScale={setScale} />
+              <Nutrition recipe={recipe} />
+            </div>
+            <div className="flex flex-col gap-6 min-w-0">
+              <Steps recipe={recipe} scale={scale} />
+              <Storage recipe={recipe} />
+              <Substitutions recipe={recipe} />
+            </div>
           </div>
           <p className="text-sm text-r-muted mt-6">Autor: {recipe.author} · Publicada el {formatDate(recipe.datePublished)}</p>
         </>
