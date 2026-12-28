@@ -162,5 +162,92 @@
     ],
     "allergens": ["Gluten (pan)", "Huevo"],
     "allergenNote": "Sin información confirmada sobre posibles trazas. Revisar los envases."
+  },
+  {
+    "id": "fideos-cremosos-atun-brocoli",
+    "title": "Fideos cremosos con atún y brócoli",
+    "alternateNames": ["Pasta cremosa con atún y brócoli", "Fideos con atún, brócoli y queso crema", "Fideos con CasanCrem y atún"],
+    "emoji": "🍝",
+    "image": "/recipes/fideos-atun-brocoli.svg",
+    "description": "Fideos con atún y brócoli en una salsa cremosa de CasanCrem Light, sin aceite. Un plato completo para una persona, listo en unos 20 minutos.",
+    "author": "Max",
+    "datePublished": "2026-12-28",
+    "meal": "Almuerzo",
+    "category": "Plato principal",
+    "highlight": "Sin aceite",
+    "tags": ["Alta en proteínas", "Cremosa", "Con pescado", "Sin aceite", "Fácil", "Una porción", "Con verduras"],
+    "keywords": ["fideos", "pasta", "atún", "brócoli", "queso crema", "CasanCrem", "almuerzo"],
+    "servings": 1,
+    "servingName": "plato",
+    "times": { "prepMinutes": 5, "cookMinutes": 15, "totalMinutes": 20, "note": "Los fideos y el brócoli se cocinan a la vez. El atún ya viene cocido", "estimated": true },
+    "ingredients": [
+      { "id": "fideos", "name": "Fideos", "detail": "Pesados secos", "amount": 85, "unit": "g", "kcal": 300, "source": "estimado" },
+      { "id": "atun", "name": "Atún al natural", "detail": "Pesado escurrido", "amount": 60, "unit": "g", "kcal": 65, "source": "estimado" },
+      { "id": "casancrem", "name": "CasanCrem Light", "detail": "Listo para usar", "amount": 30, "unit": "g", "kcal": 36, "source": "envase" },
+      { "id": "brocoli", "name": "Brócoli", "detail": "Pesado crudo", "amount": 80, "unit": "g", "kcal": 25, "source": "estimado" },
+      { "id": "cebolla", "name": "Cebolla o ajo", "detail": "Uno de los dos, pesado crudo", "amount": 10, "unit": "g", "kcal": 5, "source": "estimado" }
+    ],
+    "toTaste": ["Sal", "Pimienta negra", "Orégano"],
+    "optionalIngredients": ["Ajo en polvo"],
+    "ingredientsNote": "No lleva aceite. El total es aproximado: solo las calorías del CasanCrem salen del envase.",
+    "steps": [
+      {
+        "title": "Cocinar los fideos",
+        "time": "8–12 min",
+        "text": "Hervir agua con sal y agregar {fideos} de fideos. Cocinar según el tiempo indicado en el paquete, hasta que estén al dente. Mientras tanto, se puede cocinar el brócoli (paso 2)."
+      },
+      {
+        "title": "Cocinar el brócoli",
+        "time": "3–5 min",
+        "text": "Cortar {brocoli} de brócoli en floretes pequeños y hervirlos hasta que estén tiernos, pero conserven su forma."
+      },
+      {
+        "title": "Preparar la base",
+        "time": "2–3 min",
+        "text": "En una sartén, cocinar {cebolla} de cebolla o ajo con un poquito de agua, a fuego medio. No usar aceite."
+      },
+      {
+        "title": "Agregar el atún",
+        "time": "1–2 min",
+        "text": "Incorporar {atun} de atún escurrido y mezclar."
+      },
+      {
+        "title": "Preparar la salsa cremosa",
+        "text": "Bajar el fuego, agregar {casancrem} de CasanCrem Light y mezclar hasta integrar. Añadir un poco de agua de cocción de los fideos para lograr una consistencia cremosa."
+      },
+      {
+        "title": "Incorporar el brócoli",
+        "text": "Agregar el brócoli a la sartén y mezclar suavemente."
+      },
+      {
+        "title": "Integrar los fideos",
+        "text": "Escurrir los fideos, incorporarlos a la preparación y mezclar hasta cubrirlos con la salsa."
+      },
+      {
+        "title": "Servir",
+        "text": "Agregar pimienta, orégano y los condimentos elegidos."
+      }
+    ],
+    "tools": ["Olla para los fideos", "Olla pequeña para el brócoli (o la misma olla)", "Sartén antiadherente", "Colador", "Cuchillo y tabla"],
+    "tips": [
+      "Reservar agua de cocción para conseguir una salsa más cremosa.",
+      "No agregar el CasanCrem con el fuego alto.",
+      "Escurrir bien el atún antes de pesarlo.",
+      "No cocinar demasiado el brócoli.",
+      "No agregar aceite."
+    ],
+    "nutrition": {
+      "totalKcal": 431,
+      "kcalEstimated": true,
+      "pendingNote": "Carbohidratos, proteínas, grasas, fibra y sodio: pendientes de las etiquetas de los productos."
+    },
+    "storage": [
+      "Guía general: en la heladera, en un recipiente hermético, dura hasta 2 días.",
+      "Se puede congelar, aunque puede cambiar la textura de la salsa.",
+      "Recalentar en microondas o en sartén a fuego bajo, con un poquito de agua o leche para recuperar la cremosidad.",
+      "No dejar a temperatura ambiente durante períodos prolongados."
+    ],
+    "allergens": ["Gluten (fideos de trigo)", "Pescado (atún)", "Leche (CasanCrem)"],
+    "allergenNote": "Sin información confirmada sobre posibles trazas. Revisar los envases."
   }
 ]

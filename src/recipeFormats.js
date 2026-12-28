@@ -20,6 +20,9 @@ export const stepText = (recipe, step, scale = 1) =>
     return ingredient ? formatAmount(ingredient, scale) : match;
   });
 
+export const totalKcal = ({ totalKcal: kcal, kcalEstimated }, scale = 1) =>
+  `${formatNumber(kcal * scale)} kcal${kcalEstimated ? ' (estimado)' : ''}`;
+
 export const labelledTotal = ({ values }) => values.reduce((sum, value) => sum + value, 0);
 
 export const estimatedValue = ({ value, unit }) =>
@@ -35,8 +38,11 @@ export const missingLabels = (recipe) =>
     .filter(({ id }) => !recipe.nutrition.labelled.ingredientIds.includes(id))
     .map(({ name }) => name.toLowerCase());
 
-const estimatedNutrients = ({ nutrition: { estimated } }) => {
-  if (!estimated) return {};
+const estimatedNutrients = ({ nutrition: { estimated, kcalEstimated, pendingNote } }) => {
+  if (!estimated) {
+    const notes = [kcalEstimated && 'Calorías estimadas.', pendingNote].filter(Boolean);
+    return notes.length ? { description: notes.join(' ') } : {};
+  }
   const missing = estimated.rows.filter(({ value }) => value === null).map(({ name }) => name);
   return {
     description: `${estimated.note}${missing.length ? ` No determinado: ${missing.join(', ')}.` : ''}`,
@@ -99,7 +105,7 @@ export const toContext = (recipe) => {
     ...(recipe.tags ? [`- Etiquetas: ${recipe.tags.join(', ')}`] : []),
     `- Porciones: ${recipe.servings} (${recipe.servingName})`,
     `- Tiempo${estimated}: ${times.prepMinutes} min de preparación, ${times.cookMinutes} min de cocción, ${times.totalMinutes} min en total.${times.precookedMinutes ? ` ${times.precookedMinutes} min ${recipe.precookedNote}` : ''}${times.note ? ` ${times.note}.` : ''}`,
-    `- Calorías por porción: ${formatNumber(nutrition.totalKcal)} kcal`,
+    `- Calorías por porción: ${totalKcal(nutrition)}`,
     '## Ingredientes',
     ...recipe.ingredients.map(
       (item) =>
@@ -125,6 +131,7 @@ export const toContext = (recipe) => {
       estimatedNutrition.note,
       ...estimatedNutrition.rows.map((row) => `- ${row.name}: ${estimatedValue(row)}`),
     ] : []),
+    ...(nutrition.pendingNote ? ['## Nutrientes', nutrition.pendingNote] : []),
     '## Conservación',
     ...recipe.storage.map((tip) => `- ${tip}`),
     ...(recipe.substitutions ? [

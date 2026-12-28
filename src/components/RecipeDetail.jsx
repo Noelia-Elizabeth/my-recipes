@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  estimatedValue, formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd,
+  estimatedValue, formatAmount, formatDate, formatNumber, ingredientName, labelledTotal, missingLabels, stepText, toContext, toJsonLd, totalKcal,
 } from '../recipeFormats';
 
 const SCALES = [1, 2, 4];
@@ -65,7 +65,7 @@ function Summary({ recipe }) {
           </div>
           <div>
             <dt className="uppercase text-r-second">Por porción</dt>
-            <dd>{formatNumber(nutrition.totalKcal)} kcal</dd>
+            <dd>{totalKcal(nutrition)}</dd>
             <dd>1 {recipe.servingName}</dd>
           </div>
         </dl>
@@ -119,7 +119,7 @@ function Ingredients({ recipe, scale, setScale }) {
         <tfoot>
           <tr className="border-t-2 border-r-line font-bold">
             <th scope="row" className="pt-3">TOTAL</th>
-            <td colSpan={2} className="pt-3 text-right font-r-mono whitespace-nowrap">{formatNumber(nutrition.totalKcal * scale)} kcal</td>
+            <td colSpan={2} className="pt-3 text-right font-r-mono">{totalKcal(nutrition, scale).replace(' kcal', '\u00a0kcal')}</td>
           </tr>
         </tfoot>
       </table>
@@ -134,6 +134,17 @@ function Ingredients({ recipe, scale, setScale }) {
         <p className="text-sm text-r-muted mt-2">Rinde {recipe.servings * scale} porciones de {formatNumber(nutrition.totalKcal)} kcal cada una.</p>
       )}
     </section>
+  );
+}
+
+// Sin tabla de nutrientes la columna izquierda queda corta: los consejos pasan ahí.
+const tipsApart = ({ tips, nutrition }) => Boolean(tips && !nutrition.labelled && !nutrition.estimated);
+
+function TipList({ tips }) {
+  return (
+    <ul className="list-disc pl-5 space-y-1 marker:text-r-accent-text">
+      {tips.map((tip) => <li key={tip}>{tip}</li>)}
+    </ul>
   );
 }
 
@@ -156,12 +167,10 @@ function Steps({ recipe, scale }) {
           </li>
         ))}
       </ol>
-      {recipe.tips && (
+      {recipe.tips && !tipsApart(recipe) && (
         <div className="mt-5">
           <h3 className="font-r-heading font-bold text-lg mb-2">Consejos</h3>
-          <ul className="list-disc pl-5 space-y-1 marker:text-r-accent-text">
-            {recipe.tips.map((tip) => <li key={tip}>{tip}</li>)}
-          </ul>
+          <TipList tips={recipe.tips} />
         </div>
       )}
       <p className="text-sm text-r-muted mt-4">Los tiempos son estimados.</p>
@@ -235,10 +244,11 @@ function Nutrition({ recipe }) {
       </div>
       <dl className="flex justify-between gap-3">
         <dt>Calorías totales</dt>
-        <dd className="font-r-mono font-bold">{formatNumber(nutrition.totalKcal)} kcal</dd>
+        <dd className="font-r-mono font-bold">{totalKcal(nutrition)}</dd>
       </dl>
       {nutrition.labelled && <LabelledNutrients recipe={recipe} />}
       {nutrition.estimated && <EstimatedNutrients estimated={nutrition.estimated} />}
+      {nutrition.pendingNote && <p className="text-r-muted">{nutrition.pendingNote}</p>}
       <div className="bg-r-soft border border-r-line rounded-(--r-radius-sm) p-4">
         <h3 className="font-r-mono text-sm uppercase text-r-warn mb-1">Alérgenos</h3>
         <p>Contiene: <strong>{recipe.allergens.join(', ')}</strong>.</p>
@@ -308,6 +318,12 @@ export default function RecipeDetail({ recipe }) {
             <div className="flex flex-col gap-6 min-w-0">
               <Ingredients recipe={recipe} scale={scale} setScale={setScale} />
               <Nutrition recipe={recipe} />
+              {tipsApart(recipe) && (
+                <section className={`${PANEL} p-6`}>
+                  <h2 className={`${HEADING} mb-3`}>Consejos</h2>
+                  <TipList tips={recipe.tips} />
+                </section>
+              )}
             </div>
             <div className="flex flex-col gap-6 min-w-0">
               <Steps recipe={recipe} scale={scale} />
